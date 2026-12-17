@@ -7,7 +7,8 @@ import dashboardRoutes from './routes/dashboardRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+const clientOrigin = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
+app.use(cors({ origin: clientOrigin }));
 app.use(express.json());
 app.use(morgan('dev'));
 

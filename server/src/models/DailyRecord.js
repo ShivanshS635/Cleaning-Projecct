@@ -5,6 +5,7 @@ const dailyRecordSchema = new mongoose.Schema({
   cleanerName: { type: String, required: true, trim: true },
   cleanerAmount: { type: Number, required: true, min: 0 },
   account: { type: String, required: true, enum: ['Cleaner Acc', 'Company Acc', 'Cash'] },
+  accountRecoveryStatus: { type: String, required: true, enum: ['Pending', 'Completed'], default: 'Pending' },
   profit: { type: Number, required: true },
   entryDate: { type: Date, required: true, default: () => new Date() },
 }, { timestamps: { createdAt: 'createdAt', updatedAt: 'updatedAt' } });

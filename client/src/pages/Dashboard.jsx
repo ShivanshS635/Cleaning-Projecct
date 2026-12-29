@@ -417,48 +417,84 @@ export default function Dashboard() {
             </div>
           </div>
           {recentRecords.length ? (
-            <div className="table-scroll">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>DATE</th>
-                    <th>SUBURB</th>
-                    <th>CLEANER</th>
-                    <th>ACCOUNT</th>
-                    <th>RECOVERY STATUS</th>
-                    <th className="align-right">PROFIT</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentRecords.map((record) => {
-                    const status = getRecoveryStatus(record);
-                    const isPending = status === "Pending";
-                    return (
-                      <tr key={record._id}>
-                        <td>{formatDisplayDate(getDailyDate(record))}</td>
-                        <td className="cell-strong">{record.suburbName || "—"}</td>
-                        <td>{record.cleanerName || "—"}</td>
-                        <td>
-                          <span className="account-pill">{record.account || "—"}</span>
-                        </td>
-                        <td>
-                          <RecoveryStatusSelect
-                            status={status}
-                            disabled={updatingStatusIds.has(record._id)}
-                            recordLabel={record.suburbName || "record"}
-                            onChange={(nextStatus) => updateRecoveryStatus(record, nextStatus)}
-                          />
-                        </td>
-                        <td className={`align-right cell-strong ${isPending ? "profit-excluded" : ""}`}>
-                          {money(record.profit)}
-                          {isPending && <span className="excluded-hint">Excluded</span>}
-                        </td>
+            <>
+              <div className="desktop-table-view">
+                <div className="table-scroll">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>DATE</th>
+                        <th>SUBURB</th>
+                        <th>CLEANER</th>
+                        <th>ACCOUNT</th>
+                        <th>RECOVERY STATUS</th>
+                        <th className="align-right">PROFIT</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                    </thead>
+                    <tbody>
+                      {recentRecords.map((record) => {
+                        const status = getRecoveryStatus(record);
+                        const isPending = status === "Pending";
+                        return (
+                          <tr key={record._id}>
+                            <td>{formatDisplayDate(getDailyDate(record))}</td>
+                            <td className="cell-strong">{record.suburbName || "—"}</td>
+                            <td>{record.cleanerName || "—"}</td>
+                            <td>
+                              <span className="account-pill">{record.account || "—"}</span>
+                            </td>
+                            <td>
+                              <RecoveryStatusSelect
+                                status={status}
+                                disabled={updatingStatusIds.has(record._id)}
+                                recordLabel={record.suburbName || "record"}
+                                onChange={(nextStatus) => updateRecoveryStatus(record, nextStatus)}
+                              />
+                            </td>
+                            <td className={`align-right cell-strong ${isPending ? "profit-excluded" : ""}`}>
+                              {money(record.profit)}
+                              {isPending && <span className="excluded-hint">Excluded</span>}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div className="mobile-card-list" role="list">
+                {recentRecords.map((record) => {
+                  const status = getRecoveryStatus(record);
+                  const isPending = status === "Pending";
+                  return (
+                    <article className="mobile-record-card" key={record._id} role="listitem">
+                      <div className="mobile-card-top">
+                        <div className="mobile-card-title-group">
+                          <strong>{record.suburbName || "—"}</strong>
+                          <span>{formatDisplayDate(getDailyDate(record))}</span>
+                        </div>
+                        <div className={`mobile-card-amount ${isPending ? "profit-excluded" : ""}`}>
+                          <strong>{money(record.profit)}</strong>
+                          <small>{isPending ? "Excluded" : "Profit"}</small>
+                        </div>
+                      </div>
+                      <div className="mobile-card-meta">
+                        <span>{record.cleanerName || "—"}</span>
+                        <span className="account-pill">{record.account || "—"}</span>
+                      </div>
+                      <div className="mobile-card-footer">
+                        <RecoveryStatusSelect
+                          status={status}
+                          disabled={updatingStatusIds.has(record._id)}
+                          recordLabel={record.suburbName || "record"}
+                          onChange={(nextStatus) => updateRecoveryStatus(record, nextStatus)}
+                        />
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </>
           ) : (
             <div className="empty-state">
               {loading
@@ -583,31 +619,54 @@ export default function Dashboard() {
               </div>
             </div>
             {recentExpenses.length ? (
-              <div className="table-scroll">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>EXPENSE DATE</th>
-                      <th>DESCRIPTION</th>
-                      <th className="align-right">AMOUNT</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {recentExpenses.map((expense) => (
-                      <tr key={expense._id}>
-                        <td>
-                          {formatDisplayDate(getExpenseDate(expense))}
-                          {!expense.expenseDate && expense.createdAt && (
-                            <span className="legacy-date-hint">Recorded date</span>
-                          )}
-                        </td>
-                        <td className="cell-strong">{expense.description || "—"}</td>
-                        <td className="align-right cell-strong">{money(expense.amount)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <>
+                <div className="desktop-table-view">
+                  <div className="table-scroll">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>EXPENSE DATE</th>
+                          <th>DESCRIPTION</th>
+                          <th className="align-right">AMOUNT</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {recentExpenses.map((expense) => (
+                          <tr key={expense._id}>
+                            <td>
+                              {formatDisplayDate(getExpenseDate(expense))}
+                              {!expense.expenseDate && expense.createdAt && (
+                                <span className="legacy-date-hint">Recorded date</span>
+                              )}
+                            </td>
+                            <td className="cell-strong">{expense.description || "—"}</td>
+                            <td className="align-right cell-strong">{money(expense.amount)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div className="mobile-card-list" role="list">
+                  {recentExpenses.map((expense) => (
+                    <article className="mobile-record-card" key={expense._id} role="listitem">
+                      <div className="mobile-card-top">
+                        <div className="mobile-card-title-group">
+                          <strong>{expense.description || "—"}</strong>
+                          <span>
+                            {formatDisplayDate(getExpenseDate(expense))}
+                            {!expense.expenseDate && expense.createdAt ? " · Recorded date" : ""}
+                          </span>
+                        </div>
+                        <div className="mobile-card-amount">
+                          <strong>{money(expense.amount)}</strong>
+                          <small>Expense</small>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </>
             ) : (
               <div className="empty-state compact">
                 {loading

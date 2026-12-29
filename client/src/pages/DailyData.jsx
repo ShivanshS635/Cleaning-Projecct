@@ -325,74 +325,127 @@ export default function DailyData() {
           )}
         </div>
 
-        <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>DATE</th>
-                <th>SUBURB</th>
-                <th>CLEANER</th>
-                <th>CLEANER AMOUNT</th>
-                <th>ACCOUNT</th>
-                <th>RECOVERY STATUS</th>
-                <th className="align-right">PROFIT</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((record) => {
-                const status = getRecoveryStatus(record);
-                const isPending = status === "Pending";
-                return (
-                  <tr key={record._id}>
-                    <td>{formatDisplayDate(getDailyDate(record))}</td>
-                    <td className="cell-strong">{record.suburbName || "—"}</td>
-                    <td>{record.cleanerName || "—"}</td>
-                    <td className={isPending ? "profit-excluded" : ""}>{money(record.cleanerAmount)}</td>
-                    <td>
-                      <span className="account-pill">{record.account || "—"}</span>
-                    </td>
-                    <td>
-                      <RecoveryStatusSelect
-                        status={status}
-                        disabled={updatingStatusIds.has(record._id)}
-                        recordLabel={record.suburbName || "record"}
-                        onChange={(nextStatus) => updateRecoveryStatus(record, nextStatus)}
-                      />
-                    </td>
-                    <td className={`align-right cell-strong ${isPending ? "profit-excluded" : ""}`}>
-                      {money(record.profit)}
-                      {isPending && <span className="excluded-hint">Excluded</span>}
-                    </td>
-                    <td>
-                      <div className="row-actions">
-                        <button onClick={() => openEdit(record)} aria-label="Edit record">
-                          <Pencil size={15} />
-                        </button>
-                        <button
-                          className="danger-action"
-                          onClick={() => setDeleteTarget(record)}
-                          aria-label="Delete record"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          {!filtered.length && (
-            <div className="empty-state">
-              {loading
-                ? "Loading daily records…"
-                : records.length
-                ? "No records match these filters."
-                : "Your ledger starts here. Add your first daily record."}
-            </div>
-          )}
+        <div className="desktop-table-view">
+          <div className="table-scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>DATE</th>
+                  <th>SUBURB</th>
+                  <th>CLEANER</th>
+                  <th>CLEANER AMOUNT</th>
+                  <th>ACCOUNT</th>
+                  <th>RECOVERY STATUS</th>
+                  <th className="align-right">PROFIT</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((record) => {
+                  const status = getRecoveryStatus(record);
+                  const isPending = status === "Pending";
+                  return (
+                    <tr key={record._id}>
+                      <td>{formatDisplayDate(getDailyDate(record))}</td>
+                      <td className="cell-strong">{record.suburbName || "—"}</td>
+                      <td>{record.cleanerName || "—"}</td>
+                      <td className={isPending ? "profit-excluded" : ""}>{money(record.cleanerAmount)}</td>
+                      <td>
+                        <span className="account-pill">{record.account || "—"}</span>
+                      </td>
+                      <td>
+                        <RecoveryStatusSelect
+                          status={status}
+                          disabled={updatingStatusIds.has(record._id)}
+                          recordLabel={record.suburbName || "record"}
+                          onChange={(nextStatus) => updateRecoveryStatus(record, nextStatus)}
+                        />
+                      </td>
+                      <td className={`align-right cell-strong ${isPending ? "profit-excluded" : ""}`}>
+                        {money(record.profit)}
+                        {isPending && <span className="excluded-hint">Excluded</span>}
+                      </td>
+                      <td>
+                        <div className="row-actions">
+                          <button onClick={() => openEdit(record)} aria-label="Edit record">
+                            <Pencil size={15} />
+                          </button>
+                          <button
+                            className="danger-action"
+                            onClick={() => setDeleteTarget(record)}
+                            aria-label="Delete record"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
+
+        {filtered.length > 0 && (
+          <div className="mobile-card-list" role="list">
+            {filtered.map((record) => {
+              const status = getRecoveryStatus(record);
+              const isPending = status === "Pending";
+              return (
+                <article className="mobile-record-card" key={record._id} role="listitem">
+                  <div className="mobile-card-top">
+                    <div className="mobile-card-title-group">
+                      <strong>{record.suburbName || "—"}</strong>
+                      <span>{formatDisplayDate(getDailyDate(record))}</span>
+                    </div>
+                    <div className={`mobile-card-amount ${isPending ? "profit-excluded" : ""}`}>
+                      <strong>{money(record.profit)}</strong>
+                      <small>{isPending ? "Excluded" : "Profit"}</small>
+                    </div>
+                  </div>
+                  <div className="mobile-card-meta">
+                    <span>{record.cleanerName || "—"}</span>
+                    <span className={isPending ? "profit-excluded" : ""}>
+                      Cleaner: {money(record.cleanerAmount)}
+                    </span>
+                    <span className="account-pill">{record.account || "—"}</span>
+                  </div>
+                  <div className="mobile-card-footer">
+                    <RecoveryStatusSelect
+                      status={status}
+                      disabled={updatingStatusIds.has(record._id)}
+                      recordLabel={record.suburbName || "record"}
+                      onChange={(nextStatus) => updateRecoveryStatus(record, nextStatus)}
+                    />
+                    <div className="row-actions">
+                      <button onClick={() => openEdit(record)} aria-label="Edit record">
+                        <Pencil size={16} />
+                      </button>
+                      <button
+                        className="danger-action"
+                        onClick={() => setDeleteTarget(record)}
+                        aria-label="Delete record"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+
+        {!filtered.length && (
+          <div className="empty-state">
+            {loading
+              ? "Loading daily records…"
+              : records.length
+              ? "No records match these filters."
+              : "Your ledger starts here. Add your first daily record."}
+          </div>
+        )}
         <div className="table-foot">
           <span>
             SHOWING {filtered.length} OF {records.length} RECORDS

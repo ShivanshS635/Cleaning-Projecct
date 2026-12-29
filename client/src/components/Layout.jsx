@@ -57,6 +57,20 @@ export default function Layout() {
         <div className="page-container"><Outlet /></div>
         <footer className="app-footer"><span>© {new Date().getFullYear()} SHINE GROUP</span><span>BUILT FOR BETTER BUSINESS DAYS.</span></footer>
       </main>
+
+      <nav className="mobile-bottom-nav" aria-label="Primary mobile navigation">
+        {navItems.map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) => `mobile-bottom-link ${isActive ? "active" : ""}`}
+          >
+            <Icon size={19} strokeWidth={1.9} />
+            <span>{label === "Daily records" ? "Daily" : label}</span>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

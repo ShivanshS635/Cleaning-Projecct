@@ -242,58 +242,100 @@ export default function Expenses() {
             </button>
           )}
         </div>
-        <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>EXPENSE DATE</th>
-                <th>DESCRIPTION</th>
-                <th className="align-right">AMOUNT</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((expense) => {
-                const hasExplicitDate = Boolean(expense.expenseDate);
-                return (
-                  <tr key={expense._id}>
-                    <td>
-                      {formatDisplayDate(getExpenseDate(expense))}
-                      {!hasExplicitDate && expense.createdAt && (
-                        <span className="legacy-date-hint">Recorded date</span>
-                      )}
-                    </td>
-                    <td className="cell-strong">{expense.description || "—"}</td>
-                    <td className="align-right cell-strong">{money(expense.amount)}</td>
-                    <td>
-                      <div className="row-actions">
-                        <button onClick={() => openEdit(expense)} aria-label="Edit expense">
-                          <Pencil size={15} />
-                        </button>
-                        <button
-                          className="danger-action"
-                          onClick={() => setDeleteTarget(expense)}
-                          aria-label="Delete expense"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          {!filtered.length && (
-            <div className="empty-state">
-              {loading
-                ? "Loading expenses…"
-                : expenses.length
-                ? "No expenses match these filters."
-                : "No expenses recorded yet. Add your first expense to begin."}
-            </div>
-          )}
+        <div className="desktop-table-view">
+          <div className="table-scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>EXPENSE DATE</th>
+                  <th>DESCRIPTION</th>
+                  <th className="align-right">AMOUNT</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((expense) => {
+                  const hasExplicitDate = Boolean(expense.expenseDate);
+                  return (
+                    <tr key={expense._id}>
+                      <td>
+                        {formatDisplayDate(getExpenseDate(expense))}
+                        {!hasExplicitDate && expense.createdAt && (
+                          <span className="legacy-date-hint">Recorded date</span>
+                        )}
+                      </td>
+                      <td className="cell-strong">{expense.description || "—"}</td>
+                      <td className="align-right cell-strong">{money(expense.amount)}</td>
+                      <td>
+                        <div className="row-actions">
+                          <button onClick={() => openEdit(expense)} aria-label="Edit expense">
+                            <Pencil size={15} />
+                          </button>
+                          <button
+                            className="danger-action"
+                            onClick={() => setDeleteTarget(expense)}
+                            aria-label="Delete expense"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
+
+        {filtered.length > 0 && (
+          <div className="mobile-card-list" role="list">
+            {filtered.map((expense) => {
+              const hasExplicitDate = Boolean(expense.expenseDate);
+              return (
+                <article className="mobile-record-card" key={expense._id} role="listitem">
+                  <div className="mobile-card-top">
+                    <div className="mobile-card-title-group">
+                      <strong>{expense.description || "—"}</strong>
+                      <span>
+                        {formatDisplayDate(getExpenseDate(expense))}
+                        {!hasExplicitDate && expense.createdAt ? " · Recorded date" : ""}
+                      </span>
+                    </div>
+                    <div className="mobile-card-amount">
+                      <strong>{money(expense.amount)}</strong>
+                      <small>Expense</small>
+                    </div>
+                  </div>
+                  <div className="mobile-card-footer mobile-card-footer-end">
+                    <div className="row-actions">
+                      <button onClick={() => openEdit(expense)} aria-label="Edit expense">
+                        <Pencil size={16} />
+                      </button>
+                      <button
+                        className="danger-action"
+                        onClick={() => setDeleteTarget(expense)}
+                        aria-label="Delete expense"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+
+        {!filtered.length && (
+          <div className="empty-state">
+            {loading
+              ? "Loading expenses…"
+              : expenses.length
+              ? "No expenses match these filters."
+              : "No expenses recorded yet. Add your first expense to begin."}
+          </div>
+        )}
         <div className="table-foot">
           <span>
             SHOWING {filtered.length} OF {expenses.length} EXPENSES

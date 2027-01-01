@@ -7,6 +7,8 @@ import RecoveryStatusSelect from "../components/RecoveryStatusSelect";
 import {
   money,
   unwrap,
+  toLocalDateParam,
+  toDateInputValue,
   formatDisplayDate,
   getDailyDate,
   getRecoveryStatus,
@@ -18,14 +20,15 @@ import {
 
 const accounts = ["Cleaner Acc", "Company Acc", "Cash"];
 const recoveryStatuses = ["Pending", "Completed"];
-const blankForm = {
+const makeBlankForm = () => ({
+  entryDate: toLocalDateParam(),
   suburbName: "",
   cleanerName: "",
   cleanerAmount: "",
+  jobAmount: "",
   account: "Company Acc",
   accountRecoveryStatus: "Pending",
-  profit: "",
-};
+});
 
 export default function DailyData() {
   const [records, setRecords] = useState([]);
@@ -37,7 +40,7 @@ export default function DailyData() {
   const [toDate, setToDate] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState(blankForm);
+  const [form, setForm] = useState(makeBlankForm);
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [updatingStatusIds, setUpdatingStatusIds] = useState(() => new Set());
@@ -93,7 +96,7 @@ export default function DailyData() {
           const isCompleted = getRecoveryStatus(item) === "Completed";
           return {
             cleaner: sum.cleaner + (isCompleted ? Number(item.cleanerAmount) || 0 : 0),
-            profit: sum.profit + (isCompleted ? Number(item.profit) || 0 : 0),
+            profit: sum.profit + (isCompleted ? Number(item.jobAmount ?? 0) - (Number(item.cleanerAmount) || 0) : 0),
             completed: sum.completed + (isCompleted ? 1 : 0),
             pending: sum.pending + (isCompleted ? 0 : 1),
           };
@@ -105,36 +108,42 @@ export default function DailyData() {
 
   const openCreate = () => {
     setEditing(null);
-    setForm(blankForm);
+    setForm(makeBlankForm());
     setModalOpen(true);
   };
 
   const openEdit = (record) => {
     setEditing(record);
     setForm({
+      entryDate: toDateInputValue(getDailyDate(record)) || toLocalDateParam(),
       suburbName: record.suburbName || "",
       cleanerName: record.cleanerName || "",
       cleanerAmount: record.cleanerAmount ?? "",
+      jobAmount: record.jobAmount ?? "",
       account: record.account || "Company Acc",
       accountRecoveryStatus: getRecoveryStatus(record),
-      profit: record.profit ?? "",
     });
     setModalOpen(true);
   };
 
   const saveRecord = async (event) => {
     event.preventDefault();
-    if (!form.suburbName.trim() || !form.cleanerName.trim() || form.cleanerAmount === "" || form.profit === "") {
+    if (!form.entryDate) {
+      notify("Please select a date.", "error");
+      return;
+    }
+    if (!form.suburbName.trim() || !form.cleanerName.trim() || form.cleanerAmount === "" || form.jobAmount === "") {
       notify("Please complete all fields.", "error");
       return;
     }
     const payload = {
+      entryDate: form.entryDate,
       suburbName: form.suburbName.trim(),
       cleanerName: form.cleanerName.trim(),
       cleanerAmount: Number(form.cleanerAmount),
+      jobAmount: Number(form.jobAmount),
       account: form.account,
       accountRecoveryStatus: form.accountRecoveryStatus,
-      profit: Number(form.profit),
     };
     setSaving(true);
     try {
@@ -336,7 +345,7 @@ export default function DailyData() {
                   <th>CLEANER AMOUNT</th>
                   <th>ACCOUNT</th>
                   <th>RECOVERY STATUS</th>
-                  <th className="align-right">PROFIT</th>
+                  <th className="align-right">JOB AMOUNT</th>
                   <th></th>
                 </tr>
               </thead>
@@ -361,9 +370,8 @@ export default function DailyData() {
                           onChange={(nextStatus) => updateRecoveryStatus(record, nextStatus)}
                         />
                       </td>
-                      <td className={`align-right cell-strong ${isPending ? "profit-excluded" : ""}`}>
-                        {money(record.profit)}
-                        {isPending && <span className="excluded-hint">Excluded</span>}
+                      <td className="align-right cell-strong">
+                        {money(record.jobAmount)}
                       </td>
                       <td>
                         <div className="row-actions">
@@ -400,8 +408,8 @@ export default function DailyData() {
                       <span>{formatDisplayDate(getDailyDate(record))}</span>
                     </div>
                     <div className={`mobile-card-amount ${isPending ? "profit-excluded" : ""}`}>
-                      <strong>{money(record.profit)}</strong>
-                      <small>{isPending ? "Excluded" : "Profit"}</small>
+                      <strong>{money(record.jobAmount)}</strong>
+                      <small>Job amount</small>
                     </div>
                   </div>
                   <div className="mobile-card-meta">
@@ -463,6 +471,16 @@ export default function DailyData() {
       >
         <form onSubmit={saveRecord} className="form-stack">
           <div className="field-group">
+            <label htmlFor="daily-date">Date</label>
+            <input
+              id="daily-date"
+              type="date"
+              value={form.entryDate}
+              onChange={(e) => setForm({ ...form, entryDate: e.target.value })}
+              required
+            />
+          </div>
+          <div className="field-group">
             <label htmlFor="daily-suburb">Suburb name</label>
             <input
               id="daily-suburb"
@@ -498,13 +516,14 @@ export default function DailyData() {
               />
             </div>
             <div className="field-group">
-              <label htmlFor="daily-profit">Profit ($)</label>
+              <label htmlFor="daily-job-amount">Job amount ($)</label>
               <input
-                id="daily-profit"
+                id="daily-job-amount"
                 type="number"
+                min="0"
                 step="0.01"
-                value={form.profit}
-                onChange={(e) => setForm({ ...form, profit: e.target.value })}
+                value={form.jobAmount}
+                onChange={(e) => setForm({ ...form, jobAmount: e.target.value })}
                 placeholder="0.00"
                 required
               />

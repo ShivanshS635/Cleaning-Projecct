@@ -91,9 +91,10 @@ function buildDailyPipeline(query = {}) {
           suburbName: 1,
           cleanerName: 1,
           cleanerAmount: 1,
+          jobAmount: 1,
           account: 1,
           accountRecoveryStatus: '$normalizedStatus',
-          profit: 1,
+          profit: { $subtract: ['$jobAmount', '$cleanerAmount'] },
           entryDate: { $ifNull: ['$entryDate', '$createdAt'] },
           createdAt: 1,
           updatedAt: 1,
@@ -131,7 +132,7 @@ export async function exportDaily(req, res, next) {
 
 export async function createDaily(req, res, next) {
   try {
-    const { suburbName, cleanerName, cleanerAmount, account, profit, entryDate, accountRecoveryStatus } = req.body || {};
+    const { suburbName, cleanerName, cleanerAmount, account, jobAmount, entryDate, accountRecoveryStatus } = req.body || {};
 
     const parsedDate = parseInputDate(entryDate);
     if (!parsedDate.valid) {
@@ -151,7 +152,7 @@ export async function createDaily(req, res, next) {
       cleanerName,
       cleanerAmount,
       account,
-      profit,
+      jobAmount,
       accountRecoveryStatus: status,
       entryDate: parsedDate.date || getTodayUtcDate(),
     });
@@ -164,14 +165,14 @@ export async function createDaily(req, res, next) {
 
 export async function updateDaily(req, res, next) {
   try {
-    const { suburbName, cleanerName, cleanerAmount, account, profit, entryDate, accountRecoveryStatus } = req.body || {};
+    const { suburbName, cleanerName, cleanerAmount, account, jobAmount, entryDate, accountRecoveryStatus } = req.body || {};
     const updates = {};
 
     if (suburbName !== undefined) updates.suburbName = suburbName;
     if (cleanerName !== undefined) updates.cleanerName = cleanerName;
     if (cleanerAmount !== undefined) updates.cleanerAmount = cleanerAmount;
     if (account !== undefined) updates.account = account;
-    if (profit !== undefined) updates.profit = profit;
+    if (jobAmount !== undefined) updates.jobAmount = jobAmount;
 
     if (entryDate !== undefined) {
       if (entryDate === null || entryDate === '') {

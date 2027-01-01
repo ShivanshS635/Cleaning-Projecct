@@ -52,7 +52,7 @@ export async function getDashboard(req, res, next) {
               {
                 $group: {
                   _id: null,
-                  profit: { $sum: '$profit' },
+                  profit: { $sum: { $subtract: ['$jobAmount', '$cleanerAmount'] } },
                   cleanerAmount: { $sum: '$cleanerAmount' },
                 },
               },
@@ -62,7 +62,7 @@ export async function getDashboard(req, res, next) {
               {
                 $group: {
                   _id: '$account',
-                  profit: { $sum: '$profit' },
+                  profit: { $sum: { $subtract: ['$jobAmount', '$cleanerAmount'] } },
                   cleanerAmount: { $sum: '$cleanerAmount' },
                   count: { $sum: 1 },
                 },
@@ -80,7 +80,7 @@ export async function getDashboard(req, res, next) {
                       timezone: 'UTC',
                     },
                   },
-                  profit: { $sum: '$profit' },
+                  profit: { $sum: { $subtract: ['$jobAmount', '$cleanerAmount'] } },
                   count: { $sum: 1 },
                 },
               },
@@ -93,9 +93,10 @@ export async function getDashboard(req, res, next) {
                   suburbName: 1,
                   cleanerName: 1,
                   cleanerAmount: 1,
+                  jobAmount: 1,
                   account: 1,
                   accountRecoveryStatus: '$normalizedStatus',
-                  profit: 1,
+                  profit: { $subtract: ['$jobAmount', '$cleanerAmount'] },
                   entryDate: { $ifNull: ['$entryDate', '$createdAt'] },
                   createdAt: 1,
                 },

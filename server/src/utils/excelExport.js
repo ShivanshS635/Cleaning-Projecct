@@ -68,6 +68,7 @@ export async function buildDailyRecordsWorkbook(records = []) {
     { header: 'Suburb', key: 'suburbName', width: 20 },
     { header: 'Cleaner', key: 'cleanerName', width: 20 },
     { header: 'Cleaner Amount', key: 'cleanerAmount', width: 18, style: { numFmt: '$#,##0.00', alignment: { horizontal: 'right' } } },
+    { header: 'Job Amount', key: 'jobAmount', width: 16, style: { numFmt: '$#,##0.00', alignment: { horizontal: 'right' } } },
     { header: 'Account', key: 'account', width: 16 },
     { header: 'Account Recovery Status', key: 'accountRecoveryStatus', width: 24, style: { alignment: { horizontal: 'center' } } },
     { header: 'Profit', key: 'profit', width: 16, style: { numFmt: '$#,##0.00', alignment: { horizontal: 'right' } } },
@@ -75,8 +76,8 @@ export async function buildDailyRecordsWorkbook(records = []) {
 
   const headerRow = sheet.getRow(1);
   headerRow.getCell(4).alignment = { horizontal: 'right', vertical: 'middle' };
-  headerRow.getCell(6).alignment = { horizontal: 'center', vertical: 'middle' };
-  headerRow.getCell(7).alignment = { horizontal: 'right', vertical: 'middle' };
+  headerRow.getCell(7).alignment = { horizontal: 'center', vertical: 'middle' };
+  headerRow.getCell(8).alignment = { horizontal: 'right', vertical: 'middle' };
   styleHeaderRow(headerRow, 'FF172820', 'FFF8F7F0');
 
   records.forEach((record, index) => {
@@ -86,20 +87,23 @@ export async function buildDailyRecordsWorkbook(records = []) {
       suburbName: record.suburbName || '',
       cleanerName: record.cleanerName || '',
       cleanerAmount: toNumber(record.cleanerAmount),
+      jobAmount: toNumber(record.jobAmount),
       account: record.account || '',
       accountRecoveryStatus: status,
-      profit: toNumber(record.profit),
+      profit: toNumber(record.jobAmount) - toNumber(record.cleanerAmount),
     });
 
     styleDataRow(row, index);
     row.getCell(1).numFmt = 'dd mmm yyyy';
     row.getCell(4).numFmt = '$#,##0.00';
     row.getCell(4).alignment = { horizontal: 'right', vertical: 'middle' };
-    row.getCell(6).alignment = { horizontal: 'center', vertical: 'middle' };
-    row.getCell(7).numFmt = '$#,##0.00';
-    row.getCell(7).alignment = { horizontal: 'right', vertical: 'middle' };
+    row.getCell(5).numFmt = '$#,##0.00';
+    row.getCell(5).alignment = { horizontal: 'right', vertical: 'middle' };
+    row.getCell(7).alignment = { horizontal: 'center', vertical: 'middle' };
+    row.getCell(8).numFmt = '$#,##0.00';
+    row.getCell(8).alignment = { horizontal: 'right', vertical: 'middle' };
 
-    const statusCell = row.getCell(6);
+    const statusCell = row.getCell(7);
     if (status === 'Completed') {
       statusCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF29462B' } };
       statusCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE5EDCF' } };
@@ -113,8 +117,9 @@ export async function buildDailyRecordsWorkbook(records = []) {
     const lastDataRow = records.length + 1;
     const totalRow = sheet.addRow({
       suburbName: 'Completed Totals Only',
-      cleanerAmount: { formula: `SUMIF(F2:F${lastDataRow},"Completed",D2:D${lastDataRow})` },
-      profit: { formula: `SUMIF(F2:F${lastDataRow},"Completed",G2:G${lastDataRow})` },
+      cleanerAmount: { formula: `SUMIF(G2:G${lastDataRow},"Completed",D2:D${lastDataRow})` },
+      jobAmount: { formula: `SUMIF(G2:G${lastDataRow},"Completed",E2:E${lastDataRow})` },
+      profit: { formula: `SUMIF(G2:G${lastDataRow},"Completed",H2:H${lastDataRow})` },
     });
     totalRow.height = 24;
     totalRow.eachCell({ includeEmpty: true }, (cell) => {
@@ -128,15 +133,17 @@ export async function buildDailyRecordsWorkbook(records = []) {
     });
     totalRow.getCell(4).numFmt = '$#,##0.00';
     totalRow.getCell(4).alignment = { horizontal: 'right', vertical: 'middle' };
-    totalRow.getCell(7).numFmt = '$#,##0.00';
-    totalRow.getCell(7).alignment = { horizontal: 'right', vertical: 'middle' };
+    totalRow.getCell(5).numFmt = '$#,##0.00';
+    totalRow.getCell(5).alignment = { horizontal: 'right', vertical: 'middle' };
+    totalRow.getCell(8).numFmt = '$#,##0.00';
+    totalRow.getCell(8).alignment = { horizontal: 'right', vertical: 'middle' };
 
     sheet.autoFilter = {
       from: { row: 1, column: 1 },
-      to: { row: lastDataRow, column: 7 },
+      to: { row: lastDataRow, column: 8 },
     };
   } else {
-    sheet.autoFilter = 'A1:G1';
+    sheet.autoFilter = 'A1:H1';
   }
 
   return workbook;
